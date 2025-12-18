@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Professional ADC Simulyator — Qarshi Davlat Universiteti</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --accent: #3b82f6;
+      --accent-secondary: #10b981;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --gap: 20px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      min-height:100vh;
+      padding:0;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+      padding: 20px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .university-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .uni-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #1e40af;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      letter-spacing: -0.5px;
+    }
+    .uni-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .uni-text p {
+      font-size: 13px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+    .author-info {
+      text-align: right;
+      font-size: 14px;
+    }
+    .author-info strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: var(--gap);
+      align-items: start;
+    }
+
+    /* Control Panel */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-title::before {
+      content: '⚙️';
+      font-size: 24px;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+      padding: 12px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .control-group label .value {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: var(--card-light);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+      box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(59,130,246,0.5);
+    }
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    /* Charts Area */
+    .charts-container {
+      display: grid;
+      gap: var(--gap);
+    }
+    .chart-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .chart-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .chart-badge {
+      padding: 6px 12px;
+      background: rgba(59,130,246,0.2);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .chart-wrapper {
+      height: 350px;
+      position: relative;
+    }
+
+    /* Stats Panel */
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.05);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Binary Display */
+    .binary-card {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .binary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .binary-list {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .binary-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .binary-list::-webkit-scrollbar-track {
+      background: var(--card-light);
+      border-radius: 3px;
+    }
+    .binary-list::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+    .binary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+    }
+    .binary-info {
+      font-size: 12px;
+    }
+    .binary-code {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      background: rgba(16,185,129,0.1);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Info Panel */
+    .info-panel {
+      background: rgba(59,130,246,0.1);
+      border-left: 4px solid var(--accent);
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 40px;
+    }
+
+    /* Documentation Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+    }
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      animation: slideUp 0.3s;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-content::-webkit-scrollbar-track {
+      background: var(--card-light);
+      border-radius: 4px;
+    }
+    .modal-content::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 4px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .modal-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+    .close-btn {
+      background: rgba(239,68,68,0.2);
+      color: #ef4444;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+    .close-btn:hover {
+      background: #ef4444;
+      color: white;
+      transform: rotate(90deg);
+    }
+    .doc-section {
+      margin-bottom: 28px;
+    }
+    .doc-section h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .doc-section p {
+      color: var(--text);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .doc-section ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    .doc-section li {
+      padding: 8px 0 8px 24px;
+      color: var(--text);
+      position: relative;
+      line-height: 1.6;
+    }
+    .doc-section li:before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .formula-box {
+      background: rgba(59,130,246,0.1);
+      border-left: 4px solid var(--accent);
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      margin: 12px 0;
+      color: var(--accent-secondary);
+    }
+    .info-box {
+      background: rgba(16,185,129,0.1);
+      border-left: 4px solid var(--accent-secondary);
+      padding: 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .info-box strong {
+      color: var(--accent-secondary);
+    }
+
+    @media(max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+      .author-info {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="university-info">
+        <div class="uni-logo">QDTU</div>
+        <div class="uni-text">
+          <h1>Qarshi Davlat Texnika Universiteti</h1>
+          <p>Raqamli texnologiyalari va sun’iy intellekt fakulteti <br> “Optik aloqa tizimlari va tarmoqlari” kafedrasi katta o’qituvchi </p>
+        </div>
+      </div>
+      <div class="author-info">
+        <strong> Eshnazarov Ulug’bek Bobomuradovich</strong>
+        <span>ADC Simulyator Dasturi</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="app">
+      <!-- Control Panel -->
+      <aside class="panel">
+        <div class="panel-title">Sozlamalar</div>
+
+        <div class="control-group">
+          <label>Amplituda (V) <span class="value" id="ampVal">2.0</span></label>
+          <input id="amp" type="range" min="0.5" max="5" step="0.1" value="2">
+        </div>
+
+        <div class="control-group">
+          <label>Chastota (Hz) <span class="value" id="freqVal">5</span></label>
+          <input id="freq" type="range" min="0.5" max="50" step="0.5" value="5">
+        </div>
+
+        <div class="control-group">
+          <label>Sampling Rate (Hz) <span class="value" id="srVal">50</span></label>
+          <input id="sr" type="range" min="5" max="200" step="5" value="50">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+            ⚠️ Nyquist teoremasi: SR ≥ 2 × Chastota
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>ADC Ruxsatnomasi (bit) <span class="value" id="bitsVal">4</span></label>
+          <input id="bits" type="range" min="2" max="12" step="1" value="4">
+        </div>
+
+        <div class="control-group">
+          <label>Faza (°) <span class="value" id="phaseVal">0</span></label>
+          <input id="phase" type="range" min="0" max="360" step="5" value="0">
+        </div>
+
+        <div class="btn-group">
+          <button id="playBtn" class="btn btn-primary">▶️ Boshlash</button>
+          <button id="pauseBtn" class="btn btn-secondary">⏸️ To'xtatish</button>
+        </div>
+        <div class="btn-group">
+          <button id="downloadBtn" class="btn btn-success">📥 Ikkala Grafik PNG</button>
+        </div>
+        <div class="btn-group">
+          <button id="docBtn" class="btn" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white;">📚 Qo'llanma</button>
+        </div>
+
+        <div class="info-panel">
+          <strong>🔄 Real-time Animatsiya:</strong><br>
+          Signal har 60ms da yangilanadi. Analog va raqamli signallarni taqqoslash uchun parametrlarni o'zgartiring.
+        </div>
+
+        <div class="info-panel" style="background: rgba(139,92,246,0.1); border-left-color: #8b5cf6; margin-top: 12px">
+          <strong>💡 Maslahat:</strong><br>
+          Aliasing effektini ko'rish uchun Sampling Rate ni chastotadan past qiling va grafikdagi o'zgarishlarni kuzating!
+        </div>
+
+        <div class="binary-card">
+          <div class="binary-header">
+            <span>📊 Ikkilik Kod (Oxirgi 30 namuna)</span>
+            <span style="color:var(--accent)"><span id="bitsLabel">4</span> bit</span>
+          </div>
+          <div class="binary-list" id="binList"></div>
+        </div>
+      </aside>
+
+      <!-- Charts -->
+      <main class="charts-container">
+        <!-- Analog Signal -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2>📈 Analog Signal (Uzluksiz)</h2>
+            <span class="chart-badge">Sine Wave</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="analogChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Digital Signal -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2>📊 Raqamli Signal (Diskret + Kvantlangan)</h2>
+            <span class="chart-badge">Sampled & Quantized</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="digitalChart"></canvas>
+          </div>
+          <div class="stats-panel">
+            <div class="stat-card">
+              <div class="stat-label">Sampling Rate</div>
+              <div class="stat-value" id="statSR">50 Hz</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Ruxsatnoma</div>
+              <div class="stat-value" id="statBits">4 bit</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Darajalar</div>
+              <div class="stat-value" id="statLevels">16</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">SNR (dB)</div>
+              <div class="stat-value" id="statSNR">—</div>
+            </div>
+          </div>
+
+          <!-- Process Explanation -->
+          <div class="chart-card" style="margin-top: 20px;">
+            <div class="chart-header">
+              <h2>⚙️ Jarayon Tushuntirishi</h2>
+              <span class="chart-badge" id="processStatus">Ishlamoqda</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+              <!-- Step 1: Sampling -->
+              <div style="background: rgba(59,130,246,0.1); border-left: 4px solid #3b82f6; padding: 16px; border-radius: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">1</div>
+                  <h3 style="margin: 0; color: #3b82f6; font-size: 16px;">📊 Sampling</h3>
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 0;">
+                  Uzluksiz analog signal <strong id="samplesCount">0</strong> marta o'lchanmoqda. 
+                  Har <strong id="sampleInterval">0</strong> sekundda bitta namuna olinadi.
+                </p>
+                <div style="margin-top: 10px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-family: monospace; font-size: 12px;">
+                  fs = <span id="fsDisplay">50</span> Hz
+                </div>
+                <div style="margin-top: 8px; padding: 8px; background: rgba(59,130,246,0.15); border-radius: 6px; font-size: 12px;">
+                  <strong style="color: #3b82f6;">Analog → Diskret:</strong><br>
+                  <span style="color: var(--text-muted);">Uzluksiz signaldan diskret nuqtalar olinmoqda</span>
+                </div>
+              </div>
+
+              <!-- Step 2: Quantization -->
+              <div style="background: rgba(16,185,129,0.1); border-left: 4px solid #10b981; padding: 16px; border-radius: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">2</div>
+                  <h3 style="margin: 0; color: #10b981; font-size: 16px;">📏 Quantization</h3>
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 0;">
+                  Har bir namuna <strong id="levelsCount">16</strong> darajadan biriga yaxlitlanmoqda. 
+                  Har bir qadam: <strong id="stepSize">0.25</strong> V.
+                </p>
+                <div style="margin-top: 10px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-family: monospace; font-size: 12px;">
+                  Levels = 2^<span id="bitsDisplay">4</span> = <span id="levelsDisplay">16</span>
+                </div>
+                <div style="margin-top: 8px; padding: 8px; background: rgba(16,185,129,0.15); border-radius: 6px; font-size: 12px;">
+                  <strong style="color: #10b981;">Diskret → Kvantlangan:</strong><br>
+                  <span style="color: var(--text-muted);">Har bir namuna eng yaqin darajaga yaxlitlanadi</span>
+                </div>
+              </div>
+
+              <!-- Step 3: Encoding -->
+              <div style="background: rgba(236,72,153,0.1); border-left: 4px solid #ec4899; padding: 16px; border-radius: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; background: #ec4899; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">3</div>
+                  <h3 style="margin: 0; color: #ec4899; font-size: 16px;">💾 Encoding</h3>
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 0;">
+                  Kvantlangan qiymatlar <strong id="bitsEncoding">4</strong>-bitli ikkilik kodga aylantirilmoqda. 
+                  Oxirgi kod: <strong id="lastBinary" style="color: #10b981;">0000</strong>
+                </p>
+                <div style="margin-top: 10px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-family: monospace; font-size: 12px;">
+                  <span id="lastVoltage">0.000</span>V → <span id="lastCode" style="color: #10b981;">0000</span>
+                </div>
+                <div style="margin-top: 8px; padding: 8px; background: rgba(236,72,153,0.15); border-radius: 6px; font-size: 12px;">
+                  <strong style="color: #ec4899;">Kvantlangan → Raqamli:</strong><br>
+                  <span style="color: var(--text-muted);">Har bir daraja ikkilik songa kodlanadi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time info -->
+            <div style="margin-top: 16px; padding: 14px; background: rgba(139,92,246,0.1); border-left: 4px solid #8b5cf6; border-radius: 8px;">
+              <strong style="color: #8b5cf6;">🔄 Real-time:</strong>
+              <span style="color: var(--text-muted); font-size: 13px;">
+                Simulyator har <strong>60ms</strong> da yangilanmoqda. Jami <strong id="totalSamples">0</strong> ta namuna qayta ishlandi.
+              </span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="footer">
+      © 2024 Qarshi Davlat Texnika Universiteti | Sheravatov Shaxzod | ADC Professional Simulyator
+    </div>
+  </div>
+
+  <!-- Documentation Modal -->
+  <div id="docModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📚 ADC Simulyator - To'liq Qo'llanma</h2>
+        <button class="close-btn" onclick="closeDoc()">×</button>
+      </div>
+
+      <div class="doc-section">
+        <h3>📖 Kirish</h3>
+        <p>
+          <strong>Analog-Digital Converter (ADC)</strong> - bu analog signalni raqamli signalga o'zgartiruvchi qurilma. 
+          Ushbu simulyator ADC ning asosiy jarayonlarini real-time rejimda namoyish etadi.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h3>🔧 ADC Jarayonlari</h3>
+        
+        <p><strong>1. Sampling (Namuna olish)</strong></p>
+        <p>Uzluksiz analog signal vaqtning diskret nuqtalarida o'lchanadi.</p>
+        <div class="formula-box">
+          Nyquist-Shannon teoremasi: fs ≥ 2 × fmax<br>
+          fs - sampling rate (Hz)<br>
+          fmax - signalning maksimal chastotasi
+        </div>
+        <div class="info-box">
+          <strong>⚠️ Muhim:</strong> Agar sampling rate juda past bo'lsa, aliasing effekti yuzaga keladi va signal buziladi.
+        </div>
+
+        <p><strong>2. Quantization (Kvantlash)</strong></p>
+        <p>Har bir namuna eng yaqin raqamli qiymatga yaxlitlanadi.</p>
+        <div class="formula-box">
+          Darajalar soni = 2^n<br>
+          Qadam (step) = Vref / 2^n<br>
+          n - bit soni (resolution)
+        </div>
+
+        <p><strong>3. Encoding (Kodlash)</strong></p>
+        <p>Kvantlangan qiymatlar ikkilik kodga aylantiriladi.</p>
+        <div class="info-box">
+          <strong>Misol:</strong> 4-bit ADC uchun 16 xil daraja mavjud (0000 dan 1111 gacha).
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h3>⚙️ Parametrlar Tushuntirishi</h3>
+        <ul>
+          <li><strong>Amplituda (V):</strong> Signalning maksimal qiymati. Yuqori amplituda - kuchliroq signal.</li>
+          <li><strong>Chastota (Hz):</strong> Signalning tebranish tezligi. Yuqori chastota - tezroq o'zgarish.</li>
+          <li><strong>Sampling Rate (Hz):</strong> Sekundiga necha marta namuna olinishi. Nyquist teoremasi bo'yicha chastotadan kamida 2 marta yuqori bo'lishi kerak.</li>
+          <li><strong>ADC Ruxsatnomasi (bit):</strong> Signalni qancha darajaga bo'lish mumkinligi. Ko'proq bit - aniqroq o'zgartirish.</li>
+          <li><strong>Faza (°):</strong> Signalning boshlang'ich holati (0° dan 360° gacha).</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <h3>📊 Statistik Ko'rsatkichlar</h3>
+        <ul>
+          <li><strong>SNR (Signal-to-Noise Ratio):</strong> Signal va shovqin nisbati dB da. Yuqori qiymat - sifatli konvertatsiya.</li>
+          <li><strong>Darajalar:</strong> ADC ning aniqligi. 2^bit formula bilan hisoblanadi.</li>
+        </ul>
+        <div class="formula-box">
+          SNR ≈ 6.02 × n + 1.76 dB<br>
+          n - bit soni
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h3>💡 Foydalanish Bo'yicha Maslahatlar</h3>
+        <ul>
+          <li>Aliasing effektini ko'rish uchun Sampling Rate ni chastotadan past qilib ko'ring</li>
+          <li>Bit sonini o'zgartiring va kvantlash xatosini kuzating</li>
+          <li>Faza parametri bilan signalning siljishini nazorat qiling</li>
+          <li>Real-time animatsiya orqali jarayonlarni vizual tushunish oson</li>
+          <li>Ikkilik kod bo'limida har bir namunaning kodlashini ko'rishingiz mumkin</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <h3>🎯 Amaliy Qo'llanilish</h3>
+        <ul>
+          <li>Audio signal qayta ishlash (mikrofonlar, ovoz yozish)</li>
+          <li>Video va rasm qayta ishlash (kameralar, skanerlar)</li>
+          <li>Sensor o'lchovlari (harorat, bosim, namlik)</li>
+          <li>Tibbiy asboblar (EKG, EEG)</li>
+          <li>Radar va aloqa tizimlari</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <h3>🔬 Simulyator Imkoniyatlari</h3>
+        <ul>
+          <li><strong>Real-time vizualizatsiya:</strong> Signal o'zgarishlarini jonli ko'rish</li>
+          <li><strong>Ikki alohida grafik:</strong> Analog va raqamli signallarni taqqoslash</li>
+          <li><strong>Parametrlarni boshqarish:</strong> Barcha sozlamalarni real vaqtda o'zgartirish</li>
+          <li><strong>Ikkilik kod ko'rinishi:</strong> Har bir namunaning binary qiymatini ko'rish</li>
+          <li><strong>SNR hisoblash:</strong> Signal sifatini avtomatik baholash</li>
+          <li><strong>Eksport funksiyasi:</strong> Grafiklarni PNG formatda saqlash</li>
+        </ul>
+      </div>
+
+      <div class="doc-section">
+        <h3>📝 ADC Turlari</h3>
+        <p><strong>1. Flash ADC (Parallel ADC)</strong></p>
+        <p>Eng tez ADC turi. Ko'p komparatorlardan foydalanadi, ammo qimmat.</p>
+        
+        <p><strong>2. Successive Approximation ADC (SAR)</strong></p>
+        <p>O'rta tezlik, arzon. Ko'plab qurilmalarda ishlatiladi.</p>
+        
+        <p><strong>3. Sigma-Delta ADC</strong></p>
+        <p>Yuqori aniqlik, past tezlik. Audio va o'lchov asboblarida qo'llaniladi.</p>
+        
+        <p><strong>4. Pipeline ADC</strong></p>
+        <p>Yuqori tezlik va o'rtacha aniqlik. Video va komunikatsiyada ishlatiladi.</p>
+      </div>
+
+      <div class="doc-section">
+        <h3>⚠️ Umumiy Muammolar va Yechimlar</h3>
+        <div class="info-box">
+          <strong>Aliasing:</strong> Sampling rate juda past bo'lsa yuzaga keladi.<br>
+          <strong>Yechim:</strong> Nyquist shartini bajarish (fs ≥ 2×fmax)
+        </div>
+        <div class="info-box">
+          <strong>Quantization Noise:</strong> Yaxlitlash xatosi.<br>
+          <strong>Yechim:</strong> Ko'proq bit ishlatish (yuqori resolution)
+        </div>
+        <div class="info-box">
+          <strong>Aperture Jitter:</strong> Sampling vaqtining noaniq bo'lishi.<br>
+          <strong>Yechim:</strong> Sifatli Sample-and-Hold sxemasi ishlatish
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h3>👨‍🎓 Muallif</h3>
+        <p>
+          <strong>Sheravatov Shaxzod</strong><br>
+          Qarshi Davlat Texnika Universiteti<br>
+          Kompyuter Injinering yo'nalishi<br>
+          Telekommunikatsiya texnologiyalari
+        </p>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Elements
+const ampEl = document.getElementById("amp");
+const freqEl = document.getElementById("freq");
+const srEl = document.getElementById("sr");
+const bitsEl = document.getElementById("bits");
+const phaseEl = document.getElementById("phase");
+
+const ampVal = document.getElementById("ampVal");
+const freqVal = document.getElementById("freqVal");
+const srVal = document.getElementById("srVal");
+const bitsVal = document.getElementById("bitsVal");
+const phaseVal = document.getElementById("phaseVal");
+
+const statSR = document.getElementById("statSR");
+const statBits = document.getElementById("statBits");
+const statLevels = document.getElementById("statLevels");
+const statSNR = document.getElementById("statSNR");
+const bitsLabel = document.getElementById("bitsLabel");
+const binList = document.getElementById("binList");
+
+// Process explanation elements
+const samplesCount = document.getElementById("samplesCount");
+const sampleInterval = document.getElementById("sampleInterval");
+const fsDisplay = document.getElementById("fsDisplay");
+const levelsCount = document.getElementById("levelsCount");
+const stepSize = document.getElementById("stepSize");
+const bitsDisplay = document.getElementById("bitsDisplay");
+const levelsDisplay = document.getElementById("levelsDisplay");
+const bitsEncoding = document.getElementById("bitsEncoding");
+const lastBinary = document.getElementById("lastBinary");
+const lastVoltage = document.getElementById("lastVoltage");
+const lastCode = document.getElementById("lastCode");
+const totalSamples = document.getElementById("totalSamples");
+const processStatus = document.getElementById("processStatus");
+
+let sampleCounter = 0;
+
+const playBtn = document.getElementById("playBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const docBtn = document.getElementById("docBtn");
+const docModal = document.getElementById("docModal");
+
+let playing = true;
+let tOffset = 0;
+
+const DURATION = 1.0;
+const ANALOG_RES = 2000;
+
+// Modal functions
+function openDoc() {
+  docModal.classList.add('active');
+  playing = false;
+}
+
+function closeDoc() {
+  docModal.classList.remove('active');
+}
+
+// Close modal on outside click
+docModal.addEventListener('click', (e) => {
+  if (e.target === docModal) {
+    closeDoc();
+  }
+});
+
+// Sync UI
+function syncUI() {
+  ampVal.textContent = parseFloat(ampEl.value).toFixed(1);
+  freqVal.textContent = parseFloat(freqEl.value);
+  srVal.textContent = parseInt(srEl.value);
+  bitsVal.textContent = parseInt(bitsEl.value);
+  phaseVal.textContent = parseInt(phaseEl.value);
+  
+  const bits = parseInt(bitsEl.value);
+  const levels = Math.pow(2, bits);
+  
+  statSR.textContent = srEl.value + " Hz";
+  statBits.textContent = bitsEl.value + " bit";
+  statLevels.textContent = levels;
+  bitsLabel.textContent = bitsEl.value;
+}
+syncUI();
+
+[ampEl, freqEl, srEl, bitsEl, phaseEl].forEach(inp => {
+  inp.addEventListener("input", () => {
+    syncUI();
+    updateAll();
+  });
+});
+
+playBtn.addEventListener("click", () => { playing = true; });
+pauseBtn.addEventListener("click", () => { playing = false; });
+docBtn.addEventListener("click", openDoc);
+
+downloadBtn.addEventListener("click", () => {
+  // Pause animation temporarily
+  const wasPlaying = playing;
+  playing = false;
+  
+  // Small delay to let charts settle
+  setTimeout(() => {
+    try {
+      // Create a larger canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+      
+      // Background
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Header gradient
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, 60);
+      gradient.addColorStop(0, '#1e40af');
+      gradient.addColorStop(1, '#7c3aed');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, 60);
+      
+      // Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('ADC Simulyator - Qarshi Davlat Texnika Universiteti', canvas.width/2, 28);
+      ctx.font = '16px Arial';
+      ctx.fillText('Sheravatov Shaxzod', canvas.width/2, 48);
+      
+      // Get analog chart
+      const analogDataURL = analogChart.toBase64Image('image/png', 1);
+      const analogImg = new Image();
+      
+      analogImg.onload = function() {
+        // Draw analog section
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 20px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('📈 Analog Signal (Uzluksiz)', 30, 95);
+        ctx.drawImage(analogImg, 20, 110, canvas.width - 40, 360);
+        
+        // Get digital chart
+        const digitalDataURL = digitalChart.toBase64Image('image/png', 1);
+        const digitalImg = new Image();
+        
+        digitalImg.onload = function() {
+          // Draw digital section
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillText('📊 Raqamli Signal (Diskret + Kvantlangan)', 30, 490);
+          ctx.drawImage(digitalImg, 20, 505, canvas.width - 40, 360);
+          
+          // Footer with parameters
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '15px Arial';
+          ctx.textAlign = 'center';
+          const params = `Parametrlar: Amplituda=${ampEl.value}V | Chastota=${freqEl.value}Hz | Sampling Rate=${srEl.value}Hz | Ruxsatnoma=${bitsEl.value} bit`;
+          ctx.fillText(params, canvas.width/2, canvas.height - 15);
+          
+          // Convert to blob and download
+          canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'adc-simulyator-' + Date.now() + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            // Resume if was playing
+            if (wasPlaying) {
+              setTimeout(() => { playing = true; }, 100);
+            }
+          }, 'image/png', 1.0);
+        };
+        
+        digitalImg.onerror = function() {
+          console.error('Digital chart yuklanmadi');
+          alert('Xatolik: Raqamli grafikni yuklab bo\'lmadi. Iltimos qaytadan urinib ko\'ring.');
+          if (wasPlaying) playing = true;
+        };
+        
+        digitalImg.src = digitalDataURL;
+      };
+      
+      analogImg.onerror = function() {
+        console.error('Analog chart yuklanmadi');
+        alert('Xatolik: Analog grafikni yuklab bo\'lmadi. Iltimos qaytadan urinib ko\'ring.');
+        if (wasPlaying) playing = true;
+      };
+      
+      analogImg.src = analogDataURL;
+      
+    } catch (error) {
+      console.error('Screenshot xatolik:', error);
+      alert('Xatolik yuz berdi: ' + error.message);
+      if (wasPlaying) playing = true;
+    }
+  }, 200);
+});
+
+// Signal Generation
+function generateAnalog(t0 = 0) {
+  const amp = parseFloat(ampEl.value);
+  const freq = parseFloat(freqEl.value);
+  const phaseDeg = parseFloat(phaseEl.value);
+  const phase = phaseDeg * Math.PI / 180;
+  const pts = [];
+  const dt = DURATION / ANALOG_RES;
+  
+  for (let i = 0; i <= ANALOG_RES; i++) {
+    const t = t0 + i * dt;
+    const y = amp * Math.sin(2 * Math.PI * freq * t + phase);
+    pts.push({ x: t, y });
+  }
+  return pts;
+}
+
+function generateSamples(t0 = 0) {
+  const amp = parseFloat(ampEl.value);
+  const freq = parseFloat(freqEl.value);
+  const phaseDeg = parseFloat(phaseEl.value);
+  const phase = phaseDeg * Math.PI / 180;
+  const sr = parseFloat(srEl.value);
+  
+  if (sr <= 0) return [];
+  
+  const samples = [];
+  const dt = 1 / sr;
+  const start = t0;
+  const end = t0 + DURATION;
+  
+  let n0 = Math.floor(start * sr);
+  while (n0 * dt < start - 1e-9) n0++;
+  
+  for (let n = n0; ; n++) {
+    const t = n * dt;
+    if (t > end + 1e-9) break;
+    const y = amp * Math.sin(2 * Math.PI * freq * t + phase);
+    samples.push({ n, t, y });
+    if (samples.length > 2000) break;
+  }
+  return samples;
+}
+
+function quantizeSamples(samples) {
+  const bits = parseInt(bitsEl.value, 10);
+  const amp = parseFloat(ampEl.value);
+  const levels = Math.pow(2, bits);
+  const step = (2 * amp) / levels;
+  
+  return samples.map(s => {
+    const clipped = Math.max(-amp, Math.min(amp, s.y));
+    const idxFloat = (clipped + amp) / (2 * amp) * levels;
+    let idx = Math.floor(idxFloat);
+    if (idx < 0) idx = 0;
+    if (idx >= levels) idx = levels - 1;
+    
+    const qval = -amp + (idx + 0.5) * step;
+    const bin = idx.toString(2).padStart(bits, '0');
+    return { ...s, idx, qval, bin };
+  });
+}
+
+// Chart.js Setup - Analog
+const analogCtx = document.getElementById('analogChart').getContext('2d');
+const analogChart = new Chart(analogCtx, {
+  type: 'line',
+  data: {
+    datasets: [{
+      label: 'Analog Signal',
+      data: [],
+      borderColor: '#3b82f6',
+      borderWidth: 3,
+      tension: 0.4,
+      pointRadius: 0,
+      pointBackgroundColor: '#3b82f6',
+      pointBorderColor: '#3b82f6',
+      fill: false
+    }]
+  },
+  options: {
+    animation: false,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        type: 'linear',
+        title: { display: true, text: 'Vaqt (s)', color: '#94a3b8' },
+        ticks: { color: '#94a3b8' },
+        grid: { color: 'rgba(255,255,255,0.1)' },
+        min: 0,
+        max: DURATION
+      },
+      y: {
+        title: { display: true, text: 'Kuchlanish (V)', color: '#94a3b8' },
+        ticks: { color: '#94a3b8' },
+        grid: { color: 'rgba(255,255,255,0.1)' }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { 
+        enabled: true,
+        callbacks: {
+          label: (ctx) => {
+            return `V = ${ctx.parsed.y.toFixed(4)} V, t = ${ctx.parsed.x.toFixed(4)} s`;
+          }
+        }
+      }
+    }
+  }
+});
+
+// Chart.js Setup - Digital
+const digitalCtx = document.getElementById('digitalChart').getContext('2d');
+const digitalChart = new Chart(digitalCtx, {
+  type: 'line',
+  data: {
+    datasets: [
+      {
+        label: 'Namuna Nuqtalari',
+        data: [],
+        borderColor: '#ec4899',
+        backgroundColor: '#ec4899',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBorderWidth: 2,
+        pointBorderColor: '#fff',
+        showLine: false
+      },
+      {
+        label: 'Kvantlangan Signal',
+        data: [],
+        borderColor: '#10b981',
+        borderWidth: 3,
+        stepped: true,
+        pointRadius: 0,
+        fill: false
+      }
+    ]
+  },
+  options: {
+    animation: false,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        type: 'linear',
+        title: { display: true, text: 'Vaqt (s)', color: '#94a3b8' },
+        ticks: { color: '#94a3b8' },
+        grid: { color: 'rgba(255,255,255,0.1)' },
+        min: 0,
+        max: DURATION
+      },
+      y: {
+        title: { display: true, text: 'Kuchlanish (V)', color: '#94a3b8' },
+        ticks: { color: '#94a3b8' },
+        grid: { color: 'rgba(255,255,255,0.1)' }
+      }
+    },
+    plugins: {
+      legend: { 
+        display: true,
+        labels: { color: '#94a3b8' }
+      },
+      tooltip: { 
+        enabled: true,
+        callbacks: {
+          label: (ctx) => {
+            if (ctx.datasetIndex === 0) {
+              return `Namuna: V = ${ctx.parsed.y.toFixed(4)} V`;
+            } else {
+              return `Kvantlangan: V = ${ctx.parsed.y.toFixed(4)} V`;
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+// Update All
+function updateAll() {
+  const analog = generateAnalog(tOffset);
+  analogChart.data.datasets[0].data = analog.map(p => ({ x: p.x - tOffset, y: p.y }));
+  
+  const samples = generateSamples(tOffset);
+  const q = quantizeSamples(samples);
+  
+  digitalChart.data.datasets[0].data = q.map(s => ({ x: s.t - tOffset, y: s.y }));
+  digitalChart.data.datasets[1].data = q.length ? q.map(s => ({ x: s.t - tOffset, y: s.qval })) : [];
+  
+  const amp = parseFloat(ampEl.value);
+  const yMin = -Math.max(amp * 1.2, 1);
+  const yMax = Math.max(amp * 1.2, 1);
+  
+  analogChart.options.scales.y.suggestedMin = yMin;
+  analogChart.options.scales.y.suggestedMax = yMax;
+  digitalChart.options.scales.y.suggestedMin = yMin;
+  digitalChart.options.scales.y.suggestedMax = yMax;
+  
+  // Update process explanation
+  const sr = parseFloat(srEl.value);
+  const bits = parseInt(bitsEl.value);
+  const levels = Math.pow(2, bits);
+  const step = (2 * amp) / levels;
+  
+  samplesCount.textContent = q.length;
+  sampleInterval.textContent = (1 / sr).toFixed(4);
+  fsDisplay.textContent = sr;
+  
+  levelsCount.textContent = levels;
+  stepSize.textContent = step.toFixed(4);
+  bitsDisplay.textContent = bits;
+  levelsDisplay.textContent = levels;
+  
+  bitsEncoding.textContent = bits;
+  
+  if (q.length > 0) {
+    const lastSample = q[q.length - 1];
+    lastBinary.textContent = lastSample.bin;
+    lastVoltage.textContent = lastSample.y.toFixed(3);
+    lastCode.textContent = lastSample.bin;
+    sampleCounter += q.length;
+  }
+  
+  totalSamples.textContent = sampleCounter;
+  processStatus.textContent = playing ? 'Ishlamoqda ✓' : 'To\'xtatilgan ⏸';
+  processStatus.style.background = playing ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+  processStatus.style.color = playing ? '#10b981' : '#ef4444';
+  
+  // SNR Calculation
+  let signalPow = 0, noisePow = 0;
+  if (q.length) {
+    q.forEach(s => {
+      signalPow += s.y * s.y;
+      const err = s.y - s.qval;
+      noisePow += err * err;
+    });
+    
+    if (noisePow === 0) {
+      statSNR.textContent = '∞';
+    } else {
+      const snr = 10 * Math.log10(signalPow / noisePow);
+      statSNR.textContent = snr.toFixed(2);
+    }
+  } else {
+    statSNR.textContent = '—';
+  }
+  
+  renderBinary(q.slice(-30).reverse());
+  
+  analogChart.update();
+  digitalChart.update();
+}
+
+function renderBinary(list) {
+  binList.innerHTML = '';
+  if (!list || list.length === 0) {
+    binList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px">Namuna topilmadi</div>';
+    return;
+  }
+  
+  list.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'binary-row';
+    row.innerHTML = `
+      <div class="binary-info">
+        <div style="font-weight:600">t = ${s.t.toFixed(4)} s</div>
+        <div style="font-size:11px;color:var(--text-muted)">
+          V = ${s.y.toFixed(3)} → q = ${s.qval.toFixed(3)}
+        </div>
+      </div>
+      <div class="binary-code">${s.bin}</div>
+    `;
+    binList.appendChild(row);
+  });
+}
+
+// Animation Loop
+let lastFrame = performance.now();
+function loop(now) {
+  const dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  
+  if (playing) {
+    tOffset += dt * 0.5;
+    if (tOffset > 10000) tOffset = 0;
+    updateAll();
+  }
+  
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+updateAll();
+</script>
+
+</body>
+</html>
